@@ -18,11 +18,11 @@
 
 根据闰年的定义，可得：
 
-<img src="http://latex.codecogs.com/gif.latex?L=\left[\frac{y}{4}\right]-\left[\frac{y}{100}\right]+\left[\frac{y}{400}\right]"/>
+<img src="http://latex.codecogs.com/gif.latex?L=\left \lfloor\frac{y}{4}\right \rfloor-\left \lfloor\frac{y}{100}\right \rfloor+\left \lfloor\frac{y}{400}\right \rfloor"/>
 
 <br />
 
-<img src="http://latex.codecogs.com/gif.latex?D1=y\times365+L=y\times365+\left[\frac{y}{4}\right]-\left[\frac{y}{100}\right]+\left[\frac{y}{400}\right]"/>
+<img src="http://latex.codecogs.com/gif.latex?D1=y\times365+L=y\times365+\left \lfloor\frac{y}{4}\right \rfloor-\left \lfloor\frac{y}{100}\right \rfloor+\left \lfloor\frac{y}{400}\right \rfloor"/>
 
 <br />
 
@@ -68,12 +68,12 @@
   Accum     0   3   3   6   8  11  13  16  19  21  24  26
                       \   \  \   \   \   \   \   \   \
                        \   \  \   \   \   \   \   \   \
-  [13m/5]   2   5   7  10  13  15  18  20  23  26  28  31
+   \lfloor13m/5 \rfloor   2   5   7  10  13  15  18  20  23  26  28  31
 </pre>
 
 我们可以发现：
 
-<img src="http://latex.codecogs.com/gif.latex?Accum_{(m)}=\frac{13\times(m+1)}{5}-7, 3\leqslant{m}\leqslant12"/>
+<img src="http://latex.codecogs.com/gif.latex?Accum_{(m)}=\left \lfloor \frac{13\times(m+1)}{5} \right \rfloor - 7"/>
 
 我们不妨将 Jan、Feb 月分别作为上一年的 13、14 月。
 
@@ -89,8 +89,3 @@
 [13(m+1)/5]...  33  36  |  7  10  13  15  18  20  23  26  28  31  33  36  |... 
                         |                                                 |                                           
 </pre>
-
-
- 
-
-
