@@ -16,7 +16,6 @@
  y 年年头到 m/d/y的总天数为 D2,<br>
  y 年年头到 y 年 m 月的前一个月总天数为 D3,<br>
  原点到 y 年的闰年总数为 L
-
 根据闰年的定义，可得：
 
 <img src="http://latex.codecogs.com/gif.latex?L=\left \lfloor\frac{y}{4}\right \rfloor-\left \lfloor\frac{y}{100}\right \rfloor+\left \lfloor\frac{y}{400}\right \rfloor"/>
@@ -40,53 +39,77 @@
   Days   31  28/29  31  30  31  30  31  31  30  31  30  31
 </pre>
 
-将每个月的天数看作 “28 + Excess” 的模式，则有：
+求 D3 可以把 m 月之前的所有月按天数依次加起来。但我们也可以把每个月的天数看作 “28 + Excess” 的模式，每个月的 Excess 累加起来为 Accum ：
 
 <pre>
-                    1    2     3   4   5   6   7   8   9  10  11  12
-  Month            Jan  Feb   Mar Apr May Jun Jul Aug Sep Oct Nov Dec
-  Days             31  28/29  31  30  31  30  31  31  30  31  30  31
-  Excess            3   0/1    3   2   3   2   3   3   2   3   2   3
-  Accum(non-leap)   0    3     3   6   8  11  13  16  19  21  24  26
-  Accum(leap)       0    3     4   7   9  12  14  17  20  22  25  27
+            1   2   3   4   5   6   7   8   9  10  11  12
+  Month    Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec
+  Days     31  28  31  30  31  30  31  31  30  31  30  31
+  Excess    3   0   3   2   3   2   3   3   2   3   2   3
+  Accum     0   3   3   6   8  11  13  16  19  21  24  26
 </pre>
 
 可以得出：
 <img src="http://latex.codecogs.com/gif.latex?D3=(m-1)\times28+Accum_{(m)}"/>
 <br>
-但平年和闰年的二月天数不同，所以 Accum 也是不一样的；而我们发现，每年最后一个月的 Excess 是不累积的，所以我们不妨把 Jan、Feb 月作为上一年的 13、14 月来看待，即每年的月份区间为 “3 ~ 14”。这样一来，二月作为每年的最后一个月，闰年多出来的一天就可以不算入累积；消除了闰年的影响，就统一了 Accum 的值。
+
+观察上表会发现，从 3 月开始，每 5 个月，呈现一个 “3 2 3 2 3” 的循环序列，Accum 就增加 13。每 5 个月增加 13，我们把 “13 / 5” 作为系数，发现取整运算 <img src="https://latex.codecogs.com/gif.latex?f_{(x)}=\left\lfloor\frac{13\times&space;x}{5}\right\rfloor,x\geqslant4"/> 满足 “3 2 3 2 3” 这样的增幅：
+
 <pre>
-                        |                                                 |
-           ...  13  14  |  3   4   5   6   7   8   9  10  11  12  13  14  |  3  ...
-    Month  ...  Jan Feb | Mar Apr May Jun Jul Aug Sep Oct Nov Dec Jan Feb | Mar ...
-    Excess ...   3  0/1 |  3   2   3   2   3   3   2   3   2   3   3   0  |  3  ...
-    Accum        0   3     3   6   8  11  13  16  19  21  24  26
-    Accum  ...  26  29  |  0   3   5   8  10  13  16  18  21  23  26  29  |  0  ... 
-                        |                                                 |                                           
+    m       3   4   5   6   7   8   9  10  11  12  13
+  Accum     3   6   8  11  13  16  19  21  24  26
+--------------3---2---3---2---3---3---2---3---2---3----------------
+   f(x)    10  13  15  18  20  23  26  28  31  33  36
+    x       4   5   6   7   8   9  10  11  12  13  14   
 </pre>
+
+从中可以得到：
+<img src="https://latex.codecogs.com/gif.latex?Accum_{(m)}=\left&space;\lfloor&space;\frac{13\times&space;(m&plus;1)}{5}&space;\right&space;\rfloor-7,m\geqslant&space;3" />
 <br>
 
-现在为了得到 D3，我们只要一个可以求 Accum 的公式。我们仔细观察上表会发现，3 ~ 12 月期间，每 5 个月呈现一个 “3 2 3 2 3” 的序列。也就是说，在此期间，每 5 个月，Accum 就增加 13。我们可以尝试在求 Accum 的公式中加入类似 “13m/5” 的系数。
-
-
-我们可以发现：
-
-<img src="http://latex.codecogs.com/gif.latex?Accum_{(m)}=\left \lfloor \frac{13\times(m+1)}{5} \right \rfloor - 7"/>
-
-我们不妨将 Jan、Feb 月分别作为上一年的 13、14 月。
-
-<img src="http://latex.codecogs.com/gif.latex?"/>
-<img src="http://latex.codecogs.com/gif.latex?"/>
+m 小于 3 时，Accum 怎么算？我们发现 1 月的 Excess 其实也是 3，假如我们把 1、2 月份当作上一年的 13、 14 月，而 3 月变成一年的开头，则 14 月之前的 Accum 增幅都符合 “3 2 3 2 3” 这样的循环。
 
 <pre>
                         |                                                 |
            ...  13  14  |  3   4   5   6   7   8   9  10  11  12  13  14  |  3  ...
     Month  ...  Jan Feb | Mar Apr May Jun Jul Aug Sep Oct Nov Dec Jan Feb | Mar ...
     Excess ...   3   0  |  3   2   3   2   3   3   2   3   2   3   3   0  |  3  ...
-                        |  \______________/    \_______________/          | 
     Accum  ...  29  32  |  3   6   8  11  13  16  19  21  24  26  29  32  |  3  ... 
-                        |    \   \  \   \   \   \   \   \   \   \   \     |
-                        |     \   \  \   \   \   \   \   \   \   \   \    |
-[13(m+1)/5]...  33  36  |  7  10  13  15  18  20  23  26  28  31  33  36  |  7  ... 
                         |                                                 |                                           
 </pre>
+<br>
+
+现在可得：<br>
+<img src="https://latex.codecogs.com/gif.latex?D3=(m-1)\times28&plus;Accum_{(m)}=(m-1)\times28&plus;\left&space;\lfloor&space;\frac{13\times&space;(m&plus;1)}{5}&space;\right&space;\rfloor-7" title="D3=(m-1)\times28+Accum_{(m)}=(m-1)\times28+\left \lfloor \frac{13\times (m+1)}{5} \right \rfloor-7" />
+<br>
+
+<img src="https://latex.codecogs.com/gif.latex?D2=D3+d=(m-1)\times28&plus;\left&space;\lfloor&space;\frac{13\times&space;(m&plus;1)}{5}&space;\right&space;\rfloor-7&plus;d" title="D2=(m-1)\times28+\left \lfloor \frac{13\times (m+1)}{5} \right \rfloor-7+d" />
+<br>
+
+<img src="https://latex.codecogs.com/gif.latex?\begin{align*}&space;D&=D1-(365-D2)\\&=y\times365&plus;\left&space;\lfloor\frac{y}{4}\right&space;\rfloor-\left&space;\lfloor\frac{y}{100}\right&space;\rfloor&plus;\left&space;\lfloor\frac{y}{400}\right&space;\rfloor-365&plus;(m-1)\times28&plus;\left&space;\lfloor&space;\frac{13\times&space;(m&plus;1)}{5}&space;\right&space;\rfloor-7&plus;d&space;\end{align*}" title="\begin{align*} D&=D1-(365-D2)\\&=y\times365+\left \lfloor\frac{y}{4}\right \rfloor-\left \lfloor\frac{y}{100}\right \rfloor+\left \lfloor\frac{y}{400}\right \rfloor-365+(m-1)\times28+\left \lfloor \frac{13\times (m+1)}{5} \right \rfloor-7+d \end{align*}" />
+<br>
+<br>
+设我们要求的星期序号为 W，
+<img src="https://latex.codecogs.com/gif.latex?W=D\&space;mod\&space;7" title="W=D\ mod\ 7" />
+<br>
+根据同余定理，D 除以 7 所得的余数等于 D 式的各项分别除以 7 所得余数之和（余数之和大于等于 7 时，再对 7 取余），因此可以消去 D 式中能被 7 整除的项，进行化简：
+<br>
+
+<img src="https://latex.codecogs.com/gif.latex?\begin{align*}&space;D&=y\times(364&plus;1)&plus;\left&space;\lfloor\frac{y}{4}\right&space;\rfloor-\left&space;\lfloor\frac{y}{100}\right&space;\rfloor&plus;\left&space;\lfloor\frac{y}{400}\right&space;\rfloor-(364&plus;1)&plus;(m-1)\times28&plus;\left&space;\lfloor&space;\frac{13\times&space;(m&plus;1)}{5}&space;\right&space;\rfloor-7&plus;d&space;\\&=y\times364&plus;y&plus;\left&space;\lfloor\frac{y}{4}\right&space;\rfloor-\left&space;\lfloor\frac{y}{100}\right&space;\rfloor&plus;\left&space;\lfloor\frac{y}{400}\right&space;\rfloor-364-1&plus;(m-1)\times28&plus;\left&space;\lfloor&space;\frac{13\times&space;(m&plus;1)}{5}&space;\right&space;\rfloor-7&plus;d&space;\\&=y&plus;\left&space;\lfloor\frac{y}{4}\right&space;\rfloor-\left&space;\lfloor\frac{y}{100}\right&space;\rfloor&plus;\left&space;\lfloor\frac{y}{400}\right&space;\rfloor-1&plus;\left&space;\lfloor&space;\frac{13\times&space;(m&plus;1)}{5}&space;\right&space;\rfloor&plus;d&space;\end{align*}" title="\begin{align*} D&=y\times(364+1)+\left \lfloor\frac{y}{4}\right \rfloor-\left \lfloor\frac{y}{100}\right \rfloor+\left \lfloor\frac{y}{400}\right \rfloor-(364+1)+(m-1)\times28+\left \lfloor \frac{13\times (m+1)}{5} \right \rfloor-7+d \\&=y\times364+y+\left \lfloor\frac{y}{4}\right \rfloor-\left \lfloor\frac{y}{100}\right \rfloor+\left \lfloor\frac{y}{400}\right \rfloor-364-1+(m-1)\times28+\left \lfloor \frac{13\times (m+1)}{5} \right \rfloor-7+d \\&=y+\left \lfloor\frac{y}{4}\right \rfloor-\left \lfloor\frac{y}{100}\right \rfloor+\left \lfloor\frac{y}{400}\right \rfloor-1+\left \lfloor \frac{13\times (m+1)}{5} \right \rfloor+d \end{align*}" />
+<br>
+<br>
+
+再设：
+
+>年的前两位为 K,<br>
+ 年的后两位为 J<br>
+
+可得：<br>
+<img src="https://latex.codecogs.com/gif.latex?y=J&plus;100\times&space;K" title="y=J+100\times K" />
+<br>
+
+代入 D 式，得：
+
+<img src="https://latex.codecogs.com/gif.latex?\begin{align*}&space;D&=J&plus;100\times&space;K&plus;\left&space;\lfloor&space;\frac{J&plus;100\times&space;K}{4}&space;\right&space;\rfloor-\left&space;\lfloor&space;\frac{J&plus;100\times&space;K}{100}&space;\right&space;\rfloor&plus;\left&space;\lfloor&space;\frac{J&plus;100\times&space;K}{400}&space;\right&space;\rfloor-1&plus;\left&space;\lfloor&space;\frac{13\times&space;(m&plus;1)}{5}&space;\right&space;\rfloor&plus;d&space;\\&=J&plus;100\times&space;K&plus;\left&space;\lfloor&space;\frac{J&plus;100\times&space;K}{4}&space;\right&space;\rfloor-K&plus;\left&space;\lfloor&space;\frac{K}{4}&space;\right&space;\rfloor-1&plus;\left&space;\lfloor&space;\frac{13\times&space;(m&plus;1)}{5}&space;\right&space;\rfloor&plus;d&space;\\&=J&plus;100\times&space;K&plus;\left&space;\lfloor&space;\frac{J}{4}&space;\right&space;\rfloor&plus;25\times&space;K-K&plus;\left&space;\lfloor&space;\frac{K}{4}&space;\right&space;\rfloor-1&plus;\left&space;\lfloor&space;\frac{13\times&space;(m&plus;1)}{5}&space;\right&space;\rfloor&plus;d&space;\\&=J&plus;\left&space;\lfloor&space;\frac{J}{4}&space;\right&space;\rfloor&plus;126\times&space;K-2\times&space;K&plus;\left&space;\lfloor&space;\frac{K}{4}&space;\right&space;\rfloor-1&plus;\left&space;\lfloor&space;\frac{13\times&space;(m&plus;1)}{5}&space;\right&space;\rfloor&plus;d&space;\\&=J&plus;\left&space;\lfloor&space;\frac{J}{4}&space;\right&space;\rfloor-2\times&space;K&plus;\left&space;\lfloor&space;\frac{K}{4}&space;\right&space;\rfloor-1&plus;\left&space;\lfloor&space;\frac{13\times&space;(m&plus;1)}{5}&space;\right&space;\rfloor&plus;d&space;\end{align*}" title="\begin{align*} D&=J+100\times K+\left \lfloor \frac{J+100\times K}{4} \right \rfloor-\left \lfloor \frac{J+100\times K}{100} \right \rfloor+\left \lfloor \frac{J+100\times K}{400} \right \rfloor-1+\left \lfloor \frac{13\times (m+1)}{5} \right \rfloor+d \\&=J+100\times K+\left \lfloor \frac{J+100\times K}{4} \right \rfloor-K+\left \lfloor \frac{K}{4} \right \rfloor-1+\left \lfloor \frac{13\times (m+1)}{5} \right \rfloor+d \\&=J+100\times K+\left \lfloor \frac{J}{4} \right \rfloor+25\times K-K+\left \lfloor \frac{K}{4} \right \rfloor-1+\left \lfloor \frac{13\times (m+1)}{5} \right \rfloor+d \\&=J+\left \lfloor \frac{J}{4} \right \rfloor+126\times K-2\times K+\left \lfloor \frac{K}{4} \right \rfloor-1+\left \lfloor \frac{13\times (m+1)}{5} \right \rfloor+d \\&=J+\left \lfloor \frac{J}{4} \right \rfloor-2\times K+\left \lfloor \frac{K}{4} \right \rfloor-1+\left \lfloor \frac{13\times (m+1)}{5} \right \rfloor+d \end{align*}" />
+<br>
+
